@@ -7,59 +7,59 @@ use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    private function adminOnly()
+    {
+        if (auth()->id() !== 1) {
+            abort(403, 'Només l\'admin pot gestionar tags.');
+        }
+    }
+
     public function index()
     {
-        //
+        $this->adminOnly();
+        $tags = Tag::withCount('cars')->get();
+        return view('tags.index', compact('tags'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $this->adminOnly();
+        return view('tags.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $this->adminOnly();
+        $data = $request->validate(['name' => 'required|string|max:255|unique:tags,name']);
+        Tag::create($data);
+        return redirect()->route('tags.index')->with('success', 'Tag creat correctament.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Tag $tag)
     {
-        //
+        $this->adminOnly();
+        return redirect()->route('tags.index');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Tag $tag)
     {
-        //
+        $this->adminOnly();
+        return view('tags.edit', compact('tag'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Tag $tag)
     {
-        //
+        $this->adminOnly();
+        $data = $request->validate(['name' => 'required|string|max:255|unique:tags,name,' . $tag->id]);
+        $tag->update($data);
+        return redirect()->route('tags.index')->with('success', 'Tag actualitzat correctament.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Tag $tag)
     {
-        //
+        $this->adminOnly();
+        $tag->cars()->detach();
+        $tag->delete();
+        return redirect()->route('tags.index')->with('success', 'Tag eliminat correctament.');
     }
 }
